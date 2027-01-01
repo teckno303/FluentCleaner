@@ -1,0 +1,28 @@
+name: Build Korean Modern
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [build-korean-modern]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish Modern (win-x64, Release)
+        shell: pwsh
+        run: |
+          dotnet publish FluentCleaner/FluentCleaner.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained true -o publish
+          Get-ChildItem publish | Select-Object Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FluentCleaner-Korean-win-x64
+          path: publish/**
+          if-no-files-found: error
